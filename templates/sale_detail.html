@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Sale Details - {{ sale.product.product_item.name }}{% endblock %}
+
+{% block content %}
+<div class="card-header mt-4">
+    <h2 class="card-title">Sale Details</h2>
+    <div>
+        <a href="{% url 'sale_delete' sale.pk %}" class="btn btn-danger">Delete Sale</a>
+        {% comment %} <a href="{% url 'sale_list' %}" class="btn btn-primary">Back to List</a> {% endcomment %}
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Quantity Sold</h3>
+        <div class="value">{{ sale.quantity_sold }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>Total Price</h3>
+        <div class="value">₦{{ sale.total_price }}</div>
+    </div>
+    {% if request.user.is_superuser %}
+    <div class="stat-card">
+        <h3>Profit</h3>
+        <div class="value" style="color: #28a745;">₦{{ sale.profit }}</div>
+    </div>
+    {% endif %}
+    <div class="stat-card">
+        <h3>Sale Date</h3>
+        <div class="value" style="font-size: 1.2rem;">{{ sale.sale_date|date:"M d, Y" }}</div>
+        <small>{{ sale.sale_date|date:"H:i" }}</small>
+    </div>
+</div>
+
+<div class="card p-5">
+    <h3>Sale Information</h3>
+    <table>
+        <tr>
+            <th>Product</th>
+            <td>
+                <a href="{% url 'product_detail' sale.product.product_item.pk %}">
+                    {{ sale.product.product_item.name }}
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <th>Selling Plan</th>
+            <td>
+                <a href="{% url 'selling_plan_detail' sale.product.pk %}">
+                    View Selling Plan
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <th>Unit Price (Cost)</th>
+            <td>₦{{ sale.product.product_item.price }}</td>
+        </tr>
+        <tr>
+            <th>Unit Price (Selling)</th>
+            <td>₦{{ sale.product.selling_price_per_unit }}</td>
+        </tr>
+        <tr>
+            <th>Quantity Sold</th>
+            <td>{{ sale.quantity_sold }} units</td>
+        </tr>
+        <tr>
+            <th>Total Price</th>
+            <td>₦{{ sale.total_price }}</td>
+        </tr>
+        <tr>
+            <th>Total Profit</th>
+            <td style="color: #28a745; font-weight: 600;">₦{{ sale.profit }}</td>
+        </tr>
+        <tr>
+            <th>Sale Date & Time</th>
+            <td>{{ sale.sale_date|date:"F d, Y H:i" }}</td>
+        </tr>
+        <tr>
+            <th>Sold By</th>
+            <td>{{ sale.sold_by.username|default:"N/A" }}</td>
+        </tr>
+        <tr>
+            <th>Notes</th>
+            <td>{{ sale.notes|default:"-" }}</td>
+        </tr>
+    </table>
+</div>
+
+{% endblock %}

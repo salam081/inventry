@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ selling_plan.product_item.name }} - Selling Plan{% endblock %}
+
+{% block content %}
+<div class="card-header mt-5">
+    <h2 class="card-title">Selling Plan: {{ selling_plan.product_item.name }}</h2>
+    <div>
+        <a href="{% url 'selling_plan_update' selling_plan.pk %}" class="btn btn-secondary">Edit Plan</a>
+        <a href="{% url 'selling_plan_delete' selling_plan.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'selling_plan_list' %}" class="btn btn-primary">Back to List</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Selling Price/Unit</h3>
+        <div class="value">₦{{ selling_plan.selling_price_per_unit }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>Planned Quantity</h3>
+        <div class="value">{{ selling_plan.quantity }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>Remaining</h3>
+        <div class="value">{{ remaining_quantity }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>Total Profit</h3>
+        <div class="value">₦{{ total_profit|default:0 }}</div>
+    </div>
+</div>
+
+<div class="card col-6 p-5">
+    <h3>Plan Details</h3>
+    <table>
+        <tr>
+            <th>Product</th>
+            <td><a href="{% url 'product_detail' selling_plan.product_item.pk %}">{{ selling_plan.product_item.name }}</a></td>
+        </tr>
+        <tr>
+            <th>Cost Price</th>
+            <td>₦{{ selling_plan.product_item.price }}</td>
+        </tr>
+        <tr>
+            <th>Selling Price</th>
+            <td>₦{{ selling_plan.selling_price_per_unit }}</td>
+        </tr>
+        <tr>
+            <th>Profit per Unit</th>
+            <td>₦{{ selling_plan.selling_price_per_unit|add:"-"|add:selling_plan.product_item.price|floatformat:2 }}</td>
+        </tr>
+        <tr>
+            <th>Planned Quantity</th>
+            <td>{{ selling_plan.quantity }} units</td>
+        </tr>
+        <tr>
+            <th>Total Sale Value</th>
+            <td>₦{{ selling_plan.total_sale_value }}</td>
+        </tr>
+        <tr>
+            <th>Current Stock</th>
+            <td>{{ selling_plan.product_item.stock_quantity }}</td>
+        </tr>
+        <tr>
+            <th>Created By</th>
+            <td>{{ selling_plan.created_by.username|default:"N/A" }}</td>
+        </tr>
+        <tr>
+            <th>Date Created</th>
+            <td>{{ selling_plan.date_created|date:"F d, Y" }}</td>
+        </tr>
+        <tr>
+            <th>Notes</th>
+            <td>{{ selling_plan.notes|default:"-" }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card p-5">
+    <div class="card-header">
+        <h3>Sales Summary</h3>
+        <a href="{% url 'sale_create' %}" class="btn btn-sm btn-success">+ Record New Sale</a>
+    </div>
+    
+    <table>
+        <tr>
+            <th>Total Quantity Sold</th>
+            <td>{{ sales_stats.total_quantity_sold|default:0 }} units</td>
+        </tr>
+        <tr>
+            <th>Total Revenue</th>
+            <td>₦{{ sales_stats.total_revenue|default:0 }}</td>
+        </tr>
+        <tr>
+            <th>Total Profit</th>
+            <td>₦{{ total_profit|default:0 }}</td>
+        </tr>
+        <tr>
+            <th>Remaining to Sell</th>
+            <td>{{ remaining_quantity }} units</td>
+        </tr>
+    </table>
+</div>
+
+{% if sales %}
+<div class="card">
+    <h3>Recent Sales (Last 20)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Date & Time</th>
+                <th>Quantity Sold</th>
+                <th>Total Price</th>
+                <th>Profit</th>
+                <th>Sold By</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.sale_date|date:"M d, Y H:i" }}</td>
+                <td>{{ sale.quantity_sold }}</td>
+                <td>₦{{ sale.total_price }}</td>
+                <td>₦{{ sale.profit }}</td>
+                <td>{{ sale.sold_by.username|default:"N/A" }}</td>
+                <td>
+                    <a href="{% url 'sale_detail' sale.pk %}" class="btn btn-sm btn-primary">View</a>
+                    <a href="{% url 'sale_delete' sale.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <h3>No Sales Yet</h3>
+        <p>No sales have been recorded for this selling plan.</p>
+        <a href="{% url 'sale_create' %}" class="btn btn-success mt-20">+ Record First Sale</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

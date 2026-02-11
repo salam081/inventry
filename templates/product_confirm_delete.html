@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Product - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Delete Product</h2>
+    </div>
+
+    <div style="padding: 20px;">
+        <p style="font-size: 1.1rem; margin-bottom: 20px;">
+            Are you sure you want to delete the product <strong>"{{ product.name }}"</strong>?
+        </p>
+
+        <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 20px;">
+            <strong>Warning:</strong> This action cannot be undone. All related selling plans and sales records will also be deleted.
+        </div>
+
+        <table>
+            <tr>
+                <th>Product Name</th>
+                <td>{{ product.name }}</td>
+            </tr>
+            <tr>
+                <th>Category</th>
+                <td>{{ product.category|default:"-" }}</td>
+            </tr>
+            <tr>
+                <th>Current Stock</th>
+                <td>{{ product.stock_quantity }}</td>
+            </tr>
+            <tr>
+                <th>Cost Price</th>
+                <td>₦{{ product.price }}</td>
+            </tr>
+        </table>
+
+        <form method="post" style="margin-top: 30px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete Product</button>
+            <a href="{% url 'product_detail' product.pk %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

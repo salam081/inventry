@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Selling Plan{% endblock %}
+
+{% block content %}
+<div class="card  p-3">
+    <div class="card-header">
+        <h2 class="card-title">{{ action }} Selling Plan</h2>
+        <a href="{% url 'selling_plan_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        {% if action == "Create" %}
+        <div class="form-group">
+            <label for="product_item">Select Product *</label>
+            <select id="product_item" name="product_item" required>
+                <option value="">-- Choose a product --</option>
+                {% for product in products %}
+                <option value="{{ product.pk }}">{{ product.name }} (Stock: {{ product.stock_quantity }})</option>
+                {% endfor %}
+            </select>
+            {% if not products %}
+            <p style="color: #dc3545; margin-top: 10px;">
+                No products available. All products either have selling plans or <a href="{% url 'product_create' %}">create a new product</a>.
+            </p>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="form-group">
+            <label>Product</label>
+            <input type="text" value="{{ selling_plan.product_item.name }}" disabled>
+            <small style="color: #6c757d;">Product cannot be changed after creation</small>
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="selling_price_per_unit">Selling Price per Unit (₦) *</label>
+            <input type="number" id="selling_price_per_unit" name="selling_price_per_unit" 
+                   step="0.01" min="0" value="{{ selling_plan.selling_price_per_unit|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">Planned Quantity to Sell *</label>
+            <input type="number" id="quantity" name="quantity" min="1" 
+                   value="{{ selling_plan.quantity|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" placeholder="Additional notes about this selling plan (optional)">{{ selling_plan.notes|default:'' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-success">{{ action }} Selling Plan</button>
+            <a href="{% url 'selling_plan_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Yesterday Sales - Inventory Management{% endblock %}
+
+{% block content %}
+<div class="card-header d-flex justify-content-between align-items-center mt-4">
+    <h3 class="card-title">Yesterday's Sales Records ({{ yesterday }})</h3>  
+</div>
+
+<!-- Statistics -->
+{% if sales_yesterday %}
+<div class="stats-grid my-3">
+    <div class="stat-card">
+        <h4 class="text-success">Total Quantity Sold</h4>
+        <div class="value">{{ totals_yesterday.total_quantity|default:0 }}</div>
+    </div>
+    
+    <div class="stat-card">
+        <h4 class="text-success">Total Revenue</h4>
+        <div class="value">₦{{ totals_yesterday.total_revenue|default:0 }}</div>
+    </div>
+
+    <div class="stat-card">
+        <h4 class="text-success">Products Sales Count</h4>
+        <div class="value">{{ sales_yesterday_count }}</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Products Sold Yesterday -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">Products Sold Yesterday ({{ products_sold_yesterday|length }})</h3>
+    </div>
+    <div class="card-body">
+        {% if products_sold_yesterday %}
+        <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark position-sticky top-0">
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Quantity Sold</th>
+                        <th>Remaining Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in products_sold_yesterday %}
+                    <tr>
+                        <td class=" fs-5 ">{{ item.product__product_item__name }}</td>
+                        <td class="text-success fs-5 ">{{ item.quantity_sold }}</td>
+                        <td class="fs-5 ">{{ item.product__product_item__stock_quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <h3 class="text-success p-4">Grand Total Amount Of Items Sold Yesterday = <strong>₦{{ total_sale_yesterday }}</strong></h3>
+        {% else %}
+        <p>No products were sold yesterday.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- All Sales Records for Yesterday -->
+<div class="card mb-4">
+    {% if sales_yesterday %}
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+        <table class="table table-hover table-striped mb-0">
+            <thead class="table-dark position-sticky top-0">
+                <tr>
+                    <th class="text-nowrap text-truncate" style="max-width: 200px;">Date & Time</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Description</th>
+                    <th class="text-nowrap text-truncate" style="max-width: 150px;">Unit Price</th>
+                    <th class="text-nowrap text-truncate" style="max-width: 150px;">Total Price</th>
+                    <th class="text-nowrap text-truncate" style="max-width: 150px;">Sold By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales_yesterday %}
+                <tr>
+                    <td class="text-nowrap text-truncate" style="max-width: 200px;">{{ sale.sale_date|date:"M d, Y H:i" }}</td>
+                    <td><strong>{{ sale.product.product_item.name }}</strong></td>
+                    <td>{{ sale.quantity_sold }}</td>
+                    <td>{{ sale.product.product_item.description }}</td>
+                    <td>₦{{ sale.product.selling_price_per_unit }}</td>
+                    <td>₦{{ sale.total_price }}</td>
+                    <td>{{ sale.sold_by.username|default:"N/A" }}</td>
+                    <td class="text-nowrap text-truncate" style="max-width: 150px;">
+                        <a href="{% url 'sale_detail' sale.pk %}" class="btn btn-sm btn-primary">View</a>
+                        <a href="{% url 'sale_delete' sale.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state text-center p-4">
+        <h3>No sales recorded yesterday</h3>
+        <p>Start recording sales to track your inventory movements.</p>
+        <a href="{% url 'sale_create' %}" class="btn btn-success mt-2">+ Record First Sale</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Inventory Management{% endblock %}
+
+{% block content %}
+<h2 class="card-title mb-10 mt-4">Dashboard Overview</h2>
+
+<div class="stats-grid">
+    <div class="stat-card" style="border-left-color: #3498db;">
+        <h3>Total Products</h3>
+        <div class="value">{{ total_products }}</div>
+    </div>
+    
+    <div class="stat-card" style="border-left-color: #28a745;">
+        <h3>In Stock</h3>
+        <div class="value">{{ products_in_stock }}</div>
+    </div>
+    
+    <div class="stat-card" style="border-left-color: #dc3545;">
+        <h3>Out of Stock</h3>
+        <div class="value">{{ products_out_of_stock }}</div>
+    </div>
+    
+    <div class="stat-card" style="border-left-color: #ffc107;">
+        <h3>Sales </h3>
+        <div class="value">{{ sales_stats.total_sales|default:0 }}</div>
+    </div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));">
+    <div class="stat-card" style="border-left-color: #17a2b8;">
+        <h3>Revenue </h3>
+        <div class="value">₦{{ sales_stats.total_revenue|default:0 }}</div>
+    </div>
+    
+    <div class="stat-card" style="border-left-color: #28a745;">
+        <h3>Profit </h3>
+        <div class="value">₦{{ total_profit|default:0 }}</div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4 shadow p-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">⚠️ Low Stock Alert</h5>
+        <a href="{% url 'product_list' %}?stock_status=in_stock" class="btn btn-sm btn-primary">View All</a>
+    </div>
+
+    {% if low_stock_products %}
+        <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark position-sticky top-0">
+                    <tr>
+                        <th>Product</th>
+                        <th>Stock</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in low_stock_products %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">{{ product.stock_quantity }}</span>
+                            </td>
+                            <td>
+                                <a href="{% url 'product_update' product.pk %}" class="btn btn-sm btn-secondary">Restock</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center p-4 bg-light">
+            <p class="mb-0">All products are well stocked! 🎉</p>
+        </div>
+    {% endif %}
+</div>
+
+    </div>
+    <div class="col-md-6 ">
+       <div class="card mb-4 shadow p-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">🏆 Top Sellers</h5>
+        <a href="{% url 'sale_list' %}" class="btn btn-sm btn-primary">View All Sales</a>
+    </div>
+
+    {% if top_products %}
+        <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark position-sticky top-0">
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in top_products %}
+                        <tr>
+                            <td><strong>{{ item.product__product_item__name }}</strong></td>
+                            <td>{{ item.total_sold }}</td>
+                            <td>₦{{ item.total_revenue|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center p-4 bg-light">
+            <p class="mb-0">No sales recorded yet</p>
+        </div>
+    {% endif %}
+</div>
+
+    </div>
+</div>
+
+
+<!-- Recent Sales -->
+<div class="card p-4">
+    <div class="card-header">
+        <h3>📊 Recent Sales</h3>
+        <a href="{% url 'sale_list' %}" class="btn btn-sm btn-primary">View All</a>
+    </div>
+    
+    {% if latest_sales %}
+    <div class="table-responsive">
+    <table class="table table-hover table-striped mb-0">
+        <thead>
+            <tr>
+                <th class="text-nowrap text-truncate" style="max-width: 270px;">Date & Time</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th class="text-nowrap text-truncate" style="max-width: 270px;">Total Price</th>
+                <th>Profit</th>
+                <th class="text-nowrap text-truncate" style="max-width: 270px;">Sold By</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in latest_sales %}
+            <tr>
+                <td class="text-nowrap text-truncate" style="max-width: 270px;">{{ sale.sale_date|date:"M d, H:i" }}</td>
+                <td><strong>{{ sale.product.product_item.name }}</strong></td>
+                <td>{{ sale.quantity_sold }}</td>
+                <td>₦{{ sale.total_price }}</td>
+                <td style="color: #28a745;">₦{{ sale.profit }}</td>
+                <td>{{ sale.sold_by.username|default:"N/A" }}</td>
+                <td>
+                    <a href="{% url 'sale_detail' sale.pk %}" class="btn btn-sm btn-primary">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No recent sales</h3>
+        <p>Start selling products to see them here!</p>
+        <a href="{% url 'sale_create' %}" class="btn btn-success mt-20">+ Record Sale</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+    <h3>Quick Actions</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+        <a href="{% url 'product_create' %}" class="btn btn-primary">+ Add Product</a>
+        <a href="{% url 'selling_plan_create' %}" class="btn btn-primary">+ Create Selling Plan</a>
+        <a href="{% url 'sale_create' %}" class="btn btn-success">+ Record Sale</a>
+        <a href="{% url 'product_list' %}" class="btn btn-secondary">View All Products</a>
+    </div>
+</div>
+
+{% endblock %}

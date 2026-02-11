@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Selling Plan - {{ selling_plan.product_item.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Delete Selling Plan</h2>
+    </div>
+
+    <div style="padding: 20px;">
+        <p style="font-size: 1.1rem; margin-bottom: 20px;">
+            Are you sure you want to delete the selling plan for <strong>"{{ selling_plan.product_item.name }}"</strong>?
+        </p>
+
+        <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 20px;">
+            <strong>Warning:</strong> This action cannot be undone. All sales records associated with this plan will also be deleted.
+        </div>
+
+        <table>
+            <tr>
+                <th>Product</th>
+                <td>{{ selling_plan.product_item.name }}</td>
+            </tr>
+            <tr>
+                <th>Selling Price</th>
+                <td>₦{{ selling_plan.selling_price_per_unit }}</td>
+            </tr>
+            <tr>
+                <th>Planned Quantity</th>
+                <td>{{ selling_plan.quantity }} units</td>
+            </tr>
+            <tr>
+                <th>Total Sale Value</th>
+                <td>₦{{ selling_plan.total_sale_value }}</td>
+            </tr>
+            <tr>
+                <th>Created By</th>
+                <td>{{ selling_plan.created_by.username|default:"N/A" }}</td>
+            </tr>
+        </table>
+
+        <form method="post" style="margin-top: 30px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete Selling Plan</button>
+            <a href="{% url 'selling_plan_detail' selling_plan.pk %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

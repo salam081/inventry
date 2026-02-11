@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Restock {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card p-4" style="max-width: 480px; margin: 0 auto;">
+        <div class="card-header text-center">
+            <h2 class="card-title text-success">Restock Product</h2>
+        </div>
+
+        <!-- Current stock info -->
+        <div style="background: #f8f9fa; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;">
+            <div style="font-size: 1rem; font-weight: 600; color: #2d2d2d; margin-bottom: 4px;">
+                {{ product.name }}
+            </div>
+            <div style="font-size: 0.88rem; color: #6c757d;">
+                Current stock:
+                <strong style="color: {% if product.stock_quantity == 0 %}#dc3545{% elif product.stock_quantity <= 5 %}#fd7e14{% else %}#28a745{% endif %};">
+                    {{ product.stock_quantity }} units
+                    {% if product.stock_quantity == 0 %}(Out of stock){% elif product.stock_quantity <= 5 %}(Low stock){% endif %}
+                </strong>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="quantity_to_add">Quantity to Add *</label>
+                <input
+                    type="number"
+                    id="quantity_to_add"
+                    name="quantity_to_add"
+                    min="1"
+                    required
+                    placeholder="e.g. 50"
+                    oninput="updatePreview()"
+                    style="font-size: 1.1rem;"
+                >
+            </div>
+
+            <!-- Live preview -->
+            <div id="previewBox" style="display:none; background:#f0fff4; border:1px solid #b2dfdb; border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:0.9rem; color:#2d2d2d;">
+                New stock will be: <strong id="newStockPreview" style="color:#28a745; font-size:1rem;"></strong>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-success">Add Stock</button>
+                <a href="{% url 'product_detail' pk=product.pk %}" class="btn btn-secondary" style="margin-left: 8px;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const currentStock = {{ product.stock_quantity }};
+
+    function updatePreview() {
+        const input = document.getElementById('quantity_to_add');
+        const box   = document.getElementById('previewBox');
+        const qty   = parseInt(input.value);
+
+        if (qty > 0) {
+            document.getElementById('newStockPreview').textContent = (currentStock + qty) + ' units';
+            box.style.display = 'block';
+        } else {
+            box.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}
